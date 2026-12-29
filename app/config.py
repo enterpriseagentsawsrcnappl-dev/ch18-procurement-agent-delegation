@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     model_provider: str = "offline"          # "offline" or "bedrock" (buyer reasoning)
     bedrock_model_id: str = "anthropic.claude-3-5-haiku-20241022-v1:0"
     aws_region: str = "us-east-1"
-    quote_timeout_seconds: float = 60.0      # PRD FR4: a supplier that does not answer in 60 s is dropped
+    quote_timeout_seconds: float = 60.0      # a supplier that does not answer in 60 s is dropped
 
 
 @lru_cache

@@ -5,7 +5,58 @@ exchanges, ranks the answers, and recommends one. The buyer must approve the cho
 order. A supplier agent sees only its own task and never the buyer's identity, and every message goes into an
 audit trail.
 
-PRD: [PRD-CH18-PROCUREMENT-AGENT-DELEGATION](../../../PRDs/PRD-CH18-PROCUREMENT-AGENT-DELEGATION.md)
+## Architecture and flow diagrams
+
+Short forms. Full diagrams with notes are in [docs/architecture.md](docs/architecture.md), [docs/request-flow.md](docs/request-flow.md), [docs/agentic-flow.md](docs/agentic-flow.md) and [docs/mcp-agent-invocations.md](docs/mcp-agent-invocations.md).
+
+Components:
+
+```mermaid
+flowchart LR
+    Buyer["Buyer client"] --> API["app/main.py FastAPI"]
+    API --> Agent["app/agent.py BuyerAgent (LangGraph)"]
+    Agent --> A2A["InProcessA2A to supplier agents"]
+    A2A --> Tools["app/tools.py handle_task"]
+    Tools --> Store["app/store.py Store"]
+```
+
+Request flow:
+
+```mermaid
+sequenceDiagram
+    participant Buyer as Buyer client
+    participant API as app/main.py
+    participant Agent as BuyerAgent
+    Buyer->>API: POST /v1/requests/request_id/collect
+    API->>Agent: collect (delegate, compare, recommend)
+    Agent-->>API: request with recommendation
+    API-->>Buyer: 200 RequestOut
+```
+
+Agentic flow:
+
+```mermaid
+stateDiagram-v2
+    [*] --> Delegate
+    Delegate --> Compare
+    Compare --> Recommend
+    Recommend --> NoQuotes: no eligible quote
+    Recommend --> Recommended: top quote
+    Recommended --> ApprovedForOrder: buyer approves
+    NoQuotes --> [*]
+    ApprovedForOrder --> [*]
+```
+
+MCP and A2A invocations:
+
+```mermaid
+sequenceDiagram
+    participant Buyer as BuyerAgent
+    participant Supplier as Supplier handler
+    participant MCP as app/mcp_server.py (FastMCP)
+    Buyer->>Supplier: request_quote task (A2A)
+    MCP->>Supplier: supplier.list, request.audit
+```
 
 ## Architecture
 
@@ -104,13 +155,13 @@ Acceptance criteria covered offline:
 ## Not exercised
 
 - No test calls AWS. `BedrockModel` runs only when `PROCURE_MODEL_PROVIDER=bedrock` with AWS credentials.
-- The PRD's AWS services are not called: Amazon Bedrock AgentCore Runtime (hosting), AgentCore Identity (supplier
+- The planned AWS services are not called: Amazon Bedrock AgentCore Runtime (hosting), AgentCore Identity (supplier
   credentials), Amazon API Gateway, AWS IAM (per-supplier roles), Amazon DynamoDB (the project uses PostgreSQL), and
   AWS Lambda. The supplier agents run in-process, and the A2A routes are a local HTTP surface, not a
   deployed AgentCore endpoint.
 - Latency is simulated. The 60-second timeout is tested with a simulated answer time, not a real network wait.
-- Order placement is out of scope by the PRD, so no order system is called.
-- AWS deployment (infrastructure as code), dashboards and the runbook (PRD week 2) are not part of this project.
+- Order placement is out of scope, so no order system is called.
+- AWS deployment (infrastructure as code), dashboards and the week-2 runbook are not part of this project.
 
 ## Docker check
 

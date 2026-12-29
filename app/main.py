@@ -26,8 +26,7 @@ app = FastAPI(
     title="Buyer Agent Delegating to Supplier Agents over A2A (ch18)",
     version="0.1.0",
     description="A buyer agent sends request_quote tasks to supplier agents over A2A-style endpoints, ranks the "
-                "quotes, and recommends one for the buyer to approve. No order is placed. "
-                "PRD: PRD-CH18-PROCUREMENT-AGENT-DELEGATION.",
+                "quotes, and recommends one for the buyer to approve. No order is placed.",
 )
 
 
